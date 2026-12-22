@@ -1,0 +1,12 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "SOURCE_STORAGE": "UseDevelopmentStorage=true",
+    "SOURCE_STORAGE_CONNECTION_STRING": "UseDevelopmentStorage=true",
+    "SOURCE_CONTAINER": "documentospdf",
+    "OUTPUT_CONTAINER": "",
+    "ENABLE_EXPERIMENTAL_CONVERSIONS": "false"
+  }
+}

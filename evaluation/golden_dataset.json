@@ -1,0 +1,62 @@
+[
+  {
+    "id": "1",
+    "question": "¿Qué pretende conocer la consulta preliminar de mercado sobre las herramientas de inteligencia artificial?",
+    "expected_answer": "Las herramientas de IA para contratación pública disponibles o en desarrollo en el mercado.",
+    "source_document": "1-CPM_IA aplicada a la Contractació Pública 1.pdf"
+  },
+  {
+    "id": "2",
+    "question": "¿Quiénes pueden participar en la consulta preliminar de mercado?",
+    "expected_answer": "Todos los operadores económicos interesados.",
+    "source_document": "1-CPM_IA aplicada a la Contractació Pública 1.pdf"
+  },
+  {
+    "id": "3",
+    "question": "¿La consulta preliminar de mercado tiene efectos contractuales vinculantes?",
+    "expected_answer": "No, tiene carácter informativo y no es vinculante a efectos contractuales.",
+    "source_document": "1-CPM_IA aplicada a la Contractació Pública 1.pdf"
+  },
+  {
+    "id": "4",
+    "question": "¿Qué tipo de asistencia inteligente debe proporcionar la herramienta de elaboración de pliegos?",
+    "expected_answer": "Guía por secciones, ayuda contextual y reutilización de contenidos de contratos similares.",
+    "source_document": "2-CPM_IA aplicada a la Contractació Pública_Annex 1 Context de serveis i objecte de la consulta 1.pdf"
+  },
+  {
+    "id": "5",
+    "question": "¿Con qué aplicaciones debe integrarse la herramienta de apoyo a la elaboración de pliegos?",
+    "expected_answer": "Con GEEC y la PSCP.",
+    "source_document": "2-CPM_IA aplicada a la Contractació Pública_Annex 1 Context de serveis i objecte de la consulta 1.pdf"
+  },
+  {
+    "id": "6",
+    "question": "¿Qué pretende detectar la herramienta relacionada con la contratación menor?",
+    "expected_answer": "Indicios o patrones de riesgo asociados a un uso indebido de la contratación menor.",
+    "source_document": "2-CPM_IA aplicada a la Contractació Pública_Annex 1 Context de serveis i objecte de la consulta 1.pdf"
+  },
+  {
+    "id": "7",
+    "question": "¿Qué plataforma se ha empleado para la integración de modelos y habilitación de IA conversacional?",
+    "expected_answer": "También se ha empleado la plataforma Databricks para la integración de modelos, gestión estructurada de datos y habilitación de IA conversacional.",
+    "source_document": "4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1).docx"
+},
+{
+    "id": "8",
+    "question": "¿Cómo estructura la solución el proceso de elaboración de los pliegos administrativos?",
+    "expected_answer": "La solución organiza el proceso en fases guiadas, que garantizan completitud y coherencia",
+    "source_document": "4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1).docx"
+},
+{
+    "id": "9",
+    "question": "¿Qué esquema garantiza que el usuario mantenga el control sobre el contenido generado?",
+    "expected_answer": "la IA está bajo un esquema conocido como Human-in-the-Loop",
+    "source_document": "4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1).docx"
+},
+{
+    "id": "10",
+    "question": "¿Qué requisito debe cumplir la herramienta respecto al envío de datos a GEEC o PSCP?",
+    "expected_answer": "La herramienta no envía datos a GEEC/PSCP sin validación explícita del usuario.",
+    "source_document": "4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1).docx"
+}
+]

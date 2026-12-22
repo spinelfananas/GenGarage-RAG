@@ -1,0 +1,4 @@
+﻿scenario,questions,executions,successful_executions,available_documents,no_results,not_available,errors,quality_mean,average_input_tokens,average_output_tokens,average_total_tokens,average_query_embedding_tokens_estimated,average_index_embedding_tokens_estimated,average_search_time_seconds,average_generation_time_seconds,average_total_time_seconds
+original,10,10,10,3,0,0,0,,4705.4,368.0,5073.4,19.8,38563.0,0.7501,3.789,4.5392
+txt,10,10,10,3,0,0,0,,5059.7,376.2,5435.9,19.8,48460.0,0.6302,3.7415,4.3718
+md,10,10,10,3,0,0,0,,5044.6,343.7,5388.3,19.8,48561.3333,0.6677,3.5728,4.2405

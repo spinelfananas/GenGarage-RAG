@@ -1,0 +1,86 @@
+{
+  "created_at_utc": "2026-12-14T11:50:36.729915+00:00",
+  "question_count": 10,
+  "expected_execution_count": 30,
+  "actual_execution_count": 30,
+  "blob_original_documents": [
+    {
+      "blob_name": "1-CPM_IA aplicada a la Contractació Pública 1.pdf",
+      "source_format": "pdf",
+      "source_document": "1-CPM_IA aplicada a la Contractació Pública 1"
+    },
+    {
+      "blob_name": "2-CPM_IA aplicada a la Contractació Pública_Annex 1 Context de serveis i objecte de la consulta 1.pdf",
+      "source_format": "pdf",
+      "source_document": "2-CPM_IA aplicada a la Contractació Pública_Annex 1 Context de serveis i objecte de la consulta 1"
+    },
+    {
+      "blob_name": "4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1).docx",
+      "source_format": "docx",
+      "source_document": "4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1)"
+    }
+  ],
+  "blob_original_documents_without_questions": [],
+  "dataset_sources_not_available_in_blob": [],
+  "quality_note": "quality_score is intentionally null; answers require manual review.",
+  "embedding_note": "Azure AI Search does not return historical per-document embedding usage here. Index and query token counts are estimates using cl100k_base, not billed usage.",
+  "scenarios": [
+    {
+      "scenario": "original",
+      "questions": 10,
+      "executions": 10,
+      "successful_executions": 10,
+      "available_documents": 3,
+      "no_results": 0,
+      "not_available": 0,
+      "errors": 0,
+      "quality_mean": null,
+      "average_input_tokens": 4705.4,
+      "average_output_tokens": 368.0,
+      "average_total_tokens": 5073.4,
+      "average_query_embedding_tokens_estimated": 19.8,
+      "average_index_embedding_tokens_estimated": 38563.0,
+      "average_search_time_seconds": 0.7501,
+      "average_generation_time_seconds": 3.789,
+      "average_total_time_seconds": 4.5392
+    },
+    {
+      "scenario": "txt",
+      "questions": 10,
+      "executions": 10,
+      "successful_executions": 10,
+      "available_documents": 3,
+      "no_results": 0,
+      "not_available": 0,
+      "errors": 0,
+      "quality_mean": null,
+      "average_input_tokens": 5059.7,
+      "average_output_tokens": 376.2,
+      "average_total_tokens": 5435.9,
+      "average_query_embedding_tokens_estimated": 19.8,
+      "average_index_embedding_tokens_estimated": 48460.0,
+      "average_search_time_seconds": 0.6302,
+      "average_generation_time_seconds": 3.7415,
+      "average_total_time_seconds": 4.3718
+    },
+    {
+      "scenario": "md",
+      "questions": 10,
+      "executions": 10,
+      "successful_executions": 10,
+      "available_documents": 3,
+      "no_results": 0,
+      "not_available": 0,
+      "errors": 0,
+      "quality_mean": null,
+      "average_input_tokens": 5044.6,
+      "average_output_tokens": 343.7,
+      "average_total_tokens": 5388.3,
+      "average_query_embedding_tokens_estimated": 19.8,
+      "average_index_embedding_tokens_estimated": 48561.3333,
+      "average_search_time_seconds": 0.6677,
+      "average_generation_time_seconds": 3.5728,
+      "average_total_time_seconds": 4.2405
+    }
+  ]
+}

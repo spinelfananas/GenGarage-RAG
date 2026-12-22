@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Evaluación RAG por representación documental</title>
+  <style>
+    :root {
+      --ink: #17243b;
+      --muted: #596b82;
+      --line: #dce5ef;
+      --paper: #fff;
+      --canvas: #f2f6fb;
+      --navy: #102647;
+      --blue: #4776e6;
+      --teal: #0c8f83;
+      --green-bg: #e8f7f2;
+      --amber: #a45b08;
+      --amber-bg: #fff6e6;
+      --shadow: 0 12px 30px rgba(27, 47, 77, .07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 16px/1.58 "Segoe UI", Arial, sans-serif;
+    }
+
+    a { color: #155fc0; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 36px));
+      margin: 32px auto 56px;
+    }
+
+    .hero {
+      padding: 38px 42px;
+      border-radius: 20px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 88% 16%, rgba(86, 211, 191, .25), transparent 25%),
+        linear-gradient(125deg, #102647, #1d4271 70%, #176b70);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #9de5d8;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 800px;
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      line-height: 1.1;
+      letter-spacing: -.035em;
+    }
+
+    .hero-copy {
+      max-width: 800px;
+      margin: 16px 0 0;
+      color: #e4edf8;
+      font-size: 1.05rem;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 22px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      font-size: .88rem;
+    }
+
+    .section, .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .section {
+      margin-top: 18px;
+      padding: 26px 28px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .kpis {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 18px;
+    }
+
+    .card { padding: 20px; }
+
+    .kpi-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: .86rem;
+      font-weight: 650;
+    }
+
+    .kpi-value {
+      margin: 7px 0 4px;
+      color: var(--navy);
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1.1;
+    }
+
+    .positive { color: var(--teal); }
+
+    .kpi-note {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-size: 1.4rem;
+      letter-spacing: -.02em;
+    }
+
+    h3 {
+      margin: 20px 0 7px;
+      color: var(--navy);
+      font-size: 1.03rem;
+    }
+
+    p { margin: 9px 0; }
+    .intro, .muted { color: var(--muted); }
+    .intro { margin: 0 0 17px; }
+
+    .callout {
+      margin-top: 17px;
+      padding: 15px 17px;
+      border-left: 4px solid var(--teal);
+      border-radius: 9px;
+      background: var(--green-bg);
+    }
+
+    .callout p { margin: 0; }
+
+    .warning {
+      border-left-color: #df9a28;
+      background: var(--amber-bg);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      background: #f5f8fc;
+      color: #46576d;
+      font-size: .76rem;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 90px minmax(80px, 1fr) 100px;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      font-size: .9rem;
+    }
+
+    .track {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #eaf0f6;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #41c4ad, var(--teal));
+    }
+
+    .bar-value {
+      font-size: .84rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    ul, ol { padding-left: 21px; }
+    li { margin: 7px 0; }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #344c99;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 22px;
+      margin-top: 12px;
+    }
+
+    .example-table th, .example-table td {
+      text-align: left;
+      vertical-align: top;
+      white-space: normal;
+    }
+
+    .example-table code {
+      overflow-wrap: anywhere;
+      font-size: .82rem;
+    }
+
+    .footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: .82rem;
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+      .hero { padding: 30px 26px; }
+    }
+
+    @media (max-width: 520px) {
+      .wrap { width: calc(100% - 22px); margin-top: 12px; }
+      .kpis { gap: 9px; }
+      .card { padding: 15px; }
+      .section { padding: 20px 16px; }
+      .bar-row { grid-template-columns: 66px minmax(50px, 1fr) 82px; gap: 7px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .wrap { width: 100%; margin: 0; }
+      .hero, .section, .card { box-shadow: none; }
+      .hero { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .section, .card { break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <p class="eyebrow">GenGarage · Informe ejecutivo</p>
+      <h1>Comparativa RAG por representación documental</h1>
+      <p class="hero-copy">
+        Evaluación de los mismos 10 casos en las versiones originales, TXT y Markdown
+        de tres documentos fuente. El índice y el flujo RAG se mantuvieron comunes.
+      </p>
+      <div class="pills">
+        <span class="pill">Ejecución: 14/12/2026 · 11:50 UTC</span>
+        <span class="pill">30 de 30 ejecuciones correctas</span>
+        <span class="pill">10 preguntas · 3 documentos · 5 fragmentos por consulta</span>
+        <span class="pill">Aviso: TXT/MD del DOCX con texto corrupto</span>
+      </div>
+    </header>
+
+    <section class="grid kpis" aria-label="Conclusiones principales">
+      <article class="card">
+        <p class="kpi-label">Menor tiempo total medio</p>
+        <p class="kpi-value positive">Markdown</p>
+        <p class="kpi-note">4,24 s; 0,30 s menos que Original.</p>
+      </article>
+      <article class="card">
+        <p class="kpi-label">Menos tokens generativos medios</p>
+        <p class="kpi-value">Original</p>
+        <p class="kpi-note">5.073 tokens frente a 5.388 en Markdown.</p>
+      </article>
+      <article class="card">
+        <p class="kpi-label">Recuperación más rápida</p>
+        <p class="kpi-value">TXT</p>
+        <p class="kpi-note">0,63 s de búsqueda media.</p>
+      </article>
+      <article class="card">
+        <p class="kpi-label">Calidad comparativa</p>
+        <p class="kpi-value">Pendiente</p>
+        <p class="kpi-note">No se calculó puntuación de calidad.</p>
+      </article>
+    </section>
+
+    <section class="section">
+      <h2>Conclusión para decisión</h2>
+      <p>
+        En esta muestra, <strong>Markdown obtuvo el menor tiempo total medio</strong>;
+        TXT fue el más rápido en recuperar y el Original necesitó menos tokens
+        generativos. Sin embargo, los derivados TXT/MD del DOCX contienen texto
+        mal decodificado, lo que puede afectar tanto recuperación como consumo.
+        Las diferencias actuales no bastan para elegir un formato como ganador.
+      </p>
+      <div class="callout">
+        <p>
+          <strong>Recomendación:</strong> corregir y reindexar los derivados DOCX
+          antes de tomar una decisión. Después, puntuar manualmente la corrección,
+          cobertura y fundamentación con la misma rúbrica para los tres escenarios.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Resultados por escenario</h2>
+      <p class="intro">
+        Medias de las 10 ejecuciones satisfactorias de cada escenario. Entrada,
+        salida y total son tokens generativos reales informados por Azure OpenAI;
+        entrada incluye la pregunta, instrucciones y contexto recuperado.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Escenario</th>
+              <th>Ejecuciones correctas</th>
+              <th>Tokens entrada</th>
+              <th>Tokens salida</th>
+              <th>Tokens totales</th>
+              <th>Embedding pregunta · est.</th>
+              <th>Embedding indexación · est. / doc.</th>
+              <th>Búsqueda</th>
+              <th>Generación</th>
+              <th>Tiempo total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Original</strong> <span class="tag">PDF / DOCX</span></td>
+              <td>10 / 10</td>
+              <td>4.705</td>
+              <td>368</td>
+              <td><strong>5.073</strong></td>
+              <td>19,8</td>
+              <td>38.563</td>
+              <td>0,75 s</td>
+              <td>3,79 s</td>
+              <td>4,54 s</td>
+            </tr>
+            <tr>
+              <td><strong>TXT</strong></td>
+              <td>10 / 10</td>
+              <td>5.060</td>
+              <td>376</td>
+              <td>5.436</td>
+              <td>19,8</td>
+              <td>48.460</td>
+              <td><strong>0,63 s</strong></td>
+              <td>3,74 s</td>
+              <td>4,37 s</td>
+            </tr>
+            <tr>
+              <td><strong>Markdown</strong></td>
+              <td>10 / 10</td>
+              <td>5.045</td>
+              <td><strong>344</strong></td>
+              <td>5.388</td>
+              <td>19,8</td>
+              <td>48.561</td>
+              <td>0,67 s</td>
+              <td><strong>3,57 s</strong></td>
+              <td><strong>4,24 s</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Tiempo total medio</h3>
+      <div class="bar-row">
+        <span>Original</span>
+        <div class="track"><div class="fill" style="width:100%"></div></div>
+        <span class="bar-value">4,54 s</span>
+      </div>
+      <div class="bar-row">
+        <span>TXT</span>
+        <div class="track"><div class="fill" style="width:96.3%"></div></div>
+        <span class="bar-value">4,37 s</span>
+      </div>
+      <div class="bar-row">
+        <span>Markdown</span>
+        <div class="track"><div class="fill" style="width:93.4%"></div></div>
+        <span class="bar-value">4,24 s</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Desglose de tokens: generación y embeddings</h2>
+      <p>
+        Los tokens de entrada/salida de la tabla anterior son uso generativo real
+        de Azure OpenAI. La entrada incluye pregunta, instrucciones y contexto;
+        Azure OpenAI no informa aquí de un desglose exacto entre esos componentes.
+        Para embeddings, Azure AI Search no devuelve el consumo histórico real,
+        por lo que las cifras siguientes son estimaciones <code>cl100k_base</code>,
+        no tokens facturados.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Representación</th>
+              <th>Indexación · estimación media por documento</th>
+              <th>Texto de pregunta para embedding · estimación por consulta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Original</td><td>38.563</td><td>19,8</td></tr>
+            <tr><td>TXT</td><td>48.460</td><td>19,8</td></tr>
+            <tr><td>Markdown</td><td>48.561</td><td>19,8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        El texto de las mismas preguntas se vectoriza en los tres escenarios, por
+        eso la estimación media de consulta es 19,8 en cada uno. El uso real del
+        vectorizador no está disponible en estos resultados.
+      </p>
+      <div class="callout warning">
+        <p>
+          <strong>No sumar estas métricas entre sí:</strong> los 19,8 tokens
+          estimados miden el texto de la pregunta enviado al vectorizador; los
+          tokens de entrada generativos ya incluyen esa pregunta junto con el
+          prompt y los fragmentos. El modelo de embeddings devuelve un vector,
+          no tokens de respuesta generativa.
+        </p>
+      </div>
+      <h3>Qué explica que el Original tenga menos tokens estimados</h3>
+      <p>
+        La media está muy influida por el DOCX: su estimación es 97.515 tokens
+        Original, 127.035 TXT y 127.377 Markdown. En cambio, para los PDF las
+        cifras son próximas: 7.282/7.351/7.337 y 10.892/10.994/10.970,
+        respectivamente. Es plausible que las versiones derivadas contengan más
+        texto o artefactos de extracción; no demuestra que el formato original
+        sea siempre más eficiente.
+      </p>
+      <p class="muted">
+        Se cuentan los textos de todos los chunks indexados una vez por cada
+        documento y formato, y luego se promedian los tres documentos. No es un
+        registro histórico de llamadas de embeddings.
+      </p>
+    </section>
+
+    <section class="grid two-col">
+      <article class="section">
+        <h2>Alcance y controles</h2>
+        <ul>
+          <li>10 preguntas ejecutadas exactamente en Original, TXT y Markdown.</li>
+          <li>3 documentos disponibles; 0 ejecuciones sin resultados, no disponibles o con error.</li>
+          <li>Original respetó la extensión fuente: 6 consultas PDF y 4 DOCX.</li>
+          <li>Un único campo vectorial compartido; el filtro de Search separa formato y documento lógico.</li>
+          <li>Los 150 fragmentos devueltos coinciden con el formato y documento solicitados; 5 por consulta.</li>
+          <li>El runner usa documento y escenario; la petición heredada de la API sin documento filtra solo por formato.</li>
+          <li>Las referencias guardadas corresponden a la versión documental consultada.</li>
+        </ul>
+      </article>
+      <article class="section">
+        <h2>Distribución de preguntas</h2>
+        <ul>
+          <li>1-CPM_IA aplicada a la Contractació Pública 1.pdf: 3 preguntas.</li>
+          <li>2-CPM_IA aplicada a la Contractació Pública_Annex 1 Context de serveis i objecte de la consulta 1.pdf: 3 preguntas.</li>
+          <li>4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1).docx: 4 preguntas.</li>
+        </ul>
+        <p class="muted">
+          La muestra cubre los tres documentos, pero contiene solo una ejecución
+          por pregunta y escenario.
+        </p>
+      </article>
+    </section>
+
+    <section class="section">
+      <h2>Hallazgo que condiciona la comparación</h2>
+      <div class="callout warning">
+        <p>
+          En los chunks recuperados del TXT y Markdown derivados del DOCX aparecen
+          caracteres mal decodificados, por ejemplo <code>soluci贸n</code> en lugar
+          de <code>solución</code> y <code>驴Puede</code> en lugar de <code>¿Puede</code>.
+          En los chunks del DOCX original esos caracteres aparecen correctamente.
+        </p>
+      </div>
+      <p>
+        El conversor genera ambos derivados desde DOCX → PDF → extracción de texto
+        y después los codifica como UTF-8. La corrupción ya está presente en los
+        chunks devueltos por Search, pero estos resultados no permiten localizar
+        si se introduce al convertir/extraer el PDF o al decodificar el blob durante
+        la indexación.
+      </p>
+      <p>
+        Esto puede perjudicar embeddings, recuperación y respuestas, además de
+        alterar los tokens estimados. Por tanto, las cifras actuales de TXT/MD para
+        el DOCX no son una comparación limpia de formatos.
+      </p>
+      <ol>
+        <li>Comparar la extracción local del PDF generado con los bytes TXT/MD descargados del Blob.</li>
+        <li>Comparar esos textos con el campo <code>chunk</code> devuelto por Azure AI Search.</li>
+        <li>Corregir la etapa que cambia los caracteres, volver a cargar/reindexar y repetir las 30 ejecuciones.</li>
+      </ol>
+      <p class="muted">
+        El término <code>LGPD/RGPD</code> aparece en el texto fuente del DOCX y se
+        reproduce en algunas respuestas. Debe revisarse con el responsable del
+        documento antes de presentarlo como afirmación jurídica.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>Limitaciones y próximos pasos</h2>
+      <div class="grid two-col">
+        <div>
+          <h3>Qué no concluye este informe</h3>
+          <ul>
+            <li>No asigna puntuaciones de calidad ni compara automáticamente cada respuesta con la esperada.</li>
+            <li>Las medias de latencia de una ejecución son sensibles a red, carga y variabilidad del modelo.</li>
+            <li>No calcula coste monetario total de OpenAI, Search ni indexación.</li>
+            <li>La comparación de TXT/MD del DOCX queda condicionada por la corrupción de texto descrita.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Acciones recomendadas</h3>
+          <ol>
+            <li>Revisar las 30 respuestas y sus evidencias con una rúbrica común de corrección, cobertura y fundamentación.</li>
+            <li>Repetir la evaluación varias veces y comparar medianas de latencia.</li>
+            <li>Calcular coste con precios vigentes y datos reales de uso de los servicios.</li>
+            <li>Ampliar la muestra antes de generalizar el resultado a otros documentos.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="callout warning">
+        <p>
+          <strong>Calidad:</strong> en una revisión de coherencia, la respuesta
+          principal esperada aparece en general en las 30 salidas. Esto no valida
+          cada detalle adicional ni es una puntuación; el campo de calidad está
+          vacío deliberadamente. La respuesta más rápida o más corta no
+          necesariamente es la más correcta.
+        </p>
+      </div>
+      <p class="muted">
+        Mejora técnica recomendada: fijar explícitamente <code>vector_filter_mode</code>
+        como <code>preFilter</code> si el servicio/API lo admite. La ejecución actual
+        pasa el filtro a Azure AI Search y no mostró mezcla, pero el modo no está
+        configurado explícitamente en la llamada.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>Archivos de respaldo</h2>
+      <p class="intro">Resultados individuales y agregados de esta ejecución.</p>
+      <div class="links">
+        <a href="evaluation_summary.csv">Resumen comparativo CSV</a>
+        <a href="evaluation_summary.json">Resumen completo JSON</a>
+        <a href="evaluation_comparison.csv">Comparación por pregunta y escenario</a>
+        <a href="evaluation_results.json">Resultados individuales JSON</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Ejemplos de pregunta y respuesta por representación</h2>
+      <p class="intro">
+        Extractos resumidos de tres preguntas, una por documento. Las respuestas
+        completas y los fragmentos recuperados están en el JSON de resultados.
+      </p>
+
+      <h3>Documento 1 · ¿Qué pretende conocer la consulta preliminar de mercado sobre las herramientas de inteligencia artificial?</h3>
+      <div class="table-wrap">
+        <table class="example-table">
+          <thead><tr><th>Escenario</th><th>Respuesta observada</th><th>Documento recuperado</th><th>Página</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Original · PDF</td>
+              <td>Conocer qué herramientas de IA para contratación pública están disponibles o en desarrollo, y su adaptabilidad al sistema corporativo.</td>
+              <td><code>1-CPM_IA aplicada a la Contractació Pública 1.pdf</code></td>
+              <td>No disponible en la referencia de Search.</td>
+            </tr>
+            <tr>
+              <td>TXT</td>
+              <td>Conocer las herramientas de IA disponibles o en desarrollo y evaluar su adaptabilidad a la contratación electrónica.</td>
+              <td><code>1-CPM_IA aplicada a la Contractació Pública 1__pdf.txt</code></td>
+              <td>No disponible en la referencia de Search.</td>
+            </tr>
+            <tr>
+              <td>Markdown</td>
+              <td>Conocer las soluciones de IA aplicables a contratación pública que están disponibles o en desarrollo.</td>
+              <td><code>1-CPM_IA aplicada a la Contractació Pública 1__pdf.md</code></td>
+              <td>No disponible en la referencia de Search.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Documento 2 · ¿Con qué aplicaciones debe integrarse la herramienta de apoyo a la elaboración de pliegos?</h3>
+      <div class="table-wrap">
+        <table class="example-table">
+          <thead><tr><th>Escenario</th><th>Respuesta observada</th><th>Documento recuperado</th><th>Página</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Original · PDF</td>
+              <td>Principalmente con GEEC y PSCP, para vincular y reutilizar datos y documentos.</td>
+              <td><code>2-CPM_IA aplicada a la Contractació Pública_Annex 1 Context de serveis i objecte de la consulta 1.pdf</code></td>
+              <td>No disponible en la referencia de Search.</td>
+            </tr>
+            <tr>
+              <td>TXT</td>
+              <td>Con GEEC y PSCP, evitando replicar manualmente información y facilitando su vinculación a campos estructurados.</td>
+              <td><code>2-CPM_IA aplicada a la Contractació Pública_Annex 1 Context de serveis i objecte de la consulta 1__pdf.txt</code></td>
+              <td>No disponible en la referencia de Search.</td>
+            </tr>
+            <tr>
+              <td>Markdown</td>
+              <td>Principalmente con GEEC y PSCP, dentro del sistema corporativo de contratación electrónica.</td>
+              <td><code>2-CPM_IA aplicada a la Contractació Pública_Annex 1 Context de serveis i objecte de la consulta 1__pdf.md</code></td>
+              <td>No disponible en la referencia de Search.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Documento 3 · ¿Qué plataforma se ha empleado para la integración de modelos y habilitación de IA conversacional?</h3>
+      <div class="table-wrap">
+        <table class="example-table">
+          <thead><tr><th>Escenario</th><th>Respuesta observada</th><th>Documento recuperado</th><th>Página</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Original · DOCX</td>
+              <td>Databricks, para integrar modelos, gestionar datos estructurados y habilitar IA conversacional.</td>
+              <td><code>4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1).docx</code></td>
+              <td>No disponible en la referencia de Search.</td>
+            </tr>
+            <tr>
+              <td>TXT</td>
+              <td>Databricks, con capacidades de ejecución de modelos y despliegue controlado.</td>
+              <td><code>4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1)__docx.txt</code></td>
+              <td>No disponible en la referencia de Search.</td>
+            </tr>
+            <tr>
+              <td>Markdown</td>
+              <td>Databricks, para integrar modelos, gestionar datos estructurados y habilitar IA conversacional.</td>
+              <td><code>4-CPM_IA aplicada a la Contractació Pública_Annex 3_Castellano (1)__docx.md</code></td>
+              <td>No disponible en la referencia de Search.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warning">
+        <p>
+          <strong>Referencias de página:</strong> los resultados de Search exponen
+          título, archivo, formato, documento lógico e identificadores de chunk,
+          pero no un campo <code>page_number</code>. El sufijo interno del
+          <code>chunk_id</code> no se ha validado como número de página; no se
+          presenta como tal para evitar citas inventadas. Para incluir páginas
+          fiables hay que incorporar esa ubicación en la proyección/indexación.
+        </p>
+      </div>
+    </section>
+
+    <p class="footer">
+      GenGarage RAG · Informe basado en la ejecución registrada el 14/12/2026
+      a las 11:50 UTC. Los valores se interpretan con las limitaciones indicadas.
+    </p>
+  </main>
+</body>
+</html>

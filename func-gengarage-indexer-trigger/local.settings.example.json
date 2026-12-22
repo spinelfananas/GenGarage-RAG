@@ -1,0 +1,10 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "SOURCE_CONTAINER": "documentospdf",
+    "AZURE_SEARCH_ENDPOINT": "https://docsearchgengarage.search.windows.net",
+    "AZURE_SEARCH_INDEXER_NAME": "rag-1795178863710-indexer"
+  }
+}

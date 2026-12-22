@@ -1,0 +1,10 @@
+
+#
+# Autor: Carlos Galán
+# Fecha: 25/11/26
+#
+
+.env
+.venv/
+__pycache__/
+*.pyc
