@@ -159,3 +159,5 @@ GUIA_USO.md
 - La API no implementa autenticación. Está ligada a `127.0.0.1`; no la expongas a una red pública sin añadir controles de acceso.
 - Las consultas de prueba contactan servicios de Azure y pueden consumir cuota o generar costes.
 - Los documentos y preguntas se envían a los servicios de Azure configurados.
+#   G e n G a r a g e - R A G _ 2  
+ 
